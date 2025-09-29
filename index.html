@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midnight Network Privacy Application</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a00e0;
+            --secondary-color: #8e2de2;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --success-color: #00c853;
+            --warning-color: #ffab00;
+            --error-color: #ff1744;
+            --info-color: #2979ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #2c2c2c 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .connect-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-color);
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .proof-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            display: none;
+        }
+
+        .proof-status.active {
+            display: block;
+        }
+
+        .status-success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .status-processing {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .status-error {
+            border-left: 4px solid var(--error-color);
+        }
+
+        .status-info {
+            border-left: 4px solid var(--info-color);
+        }
+
+        .status-icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .transaction-history {
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-item.new {
+            background: rgba(0, 200, 83, 0.1);
+            animation: highlight 2s ease;
+        }
+
+        @keyframes highlight {
+            0% { background: rgba(0, 200, 83, 0.3); }
+            100% { background: rgba(0, 200, 83, 0.1); }
+        }
+
+        .transaction-hash {
+            font-family: monospace;
+            color: var(--primary-color);
+            font-size: 0.85rem;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+        }
+
+        .transaction-positive {
+            color: var(--success-color);
+        }
+
+        .transaction-negative {
+            color: var(--error-color);
+        }
+
+        .zero-knowledge-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(74, 0, 224, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .zero-knowledge-info h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #qrCode {
+            width: 200px;
+            height: 200px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .real-time-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--info-color);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--info-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .network-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success-color);
+        }
+
+        .status-dot.connected {
+            background: var(--success-color);
+        }
+
+        .status-dot.disconnected {
+            background: var(--error-color);
+        }
+
+        .balance-container {
+            position: relative;
+        }
+
+        .balance-change {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .balance-change.positive {
+            color: var(--success-color);
+            opacity: 1;
+        }
+
+        .balance-change.negative {
+            color: var(--error-color);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🔒</div>
+                <h1>Midnight Network</h1>
+            </div>
+            <div class="wallet-info">
+                <div class="wallet-address" id="walletAddress">Not Connected</div>
+                <button class="connect-btn" id="connectBtn">Connect Wallet</button>
+            </div>
+        </header>
+
+        <div class="network-status">
+            <div class="status-dot disconnected" id="statusDot"></div>
+            <span id="networkStatus">Disconnected from Midnight Network</span>
+            <div class="real-time-indicator">
+                <div class="pulse-dot"></div>
+                <span>Real-time updates active</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2><span class="card-icon">💎</span> Zero-Knowledge Balance</h2>
+                <div class="form-group balance-container">
+                    <label for="balanceInput">Your Private Balance</label>
+                    <input type="text" id="balanceInput" class="form-control" value="0 MN" readonly>
+                    <div class="balance-change" id="balanceChange"></div>
+                </div>
+                <button class="btn" id="refreshBalanceBtn">Refresh Balance</button>
+                
+                <div class="zero-knowledge-info">
+                    <h3>Zero-Knowledge Proof</h3>
+                    <p>Your balance is verified using zero-knowledge proofs. The network can validate your transactions without revealing your actual balance or transaction details.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><span class="card-icon">🔄</span> Private Transaction</h2>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="send">Send</div>
+                        <div class="tab" data-tab="receive">Receive</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="send-tab">
+                        <div class="form-group">
+                            <label for="recipient">Recipient Address</label>
+                            <input type="text" id="recipient" class="form-control" placeholder="Enter recipient address">
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Amount (MN)</label>
+                            <input type="number" id="amount" class="form-control" placeholder="Enter amount">
+                        </div>
+                        <div class="form-group">
+                            <label for="memo">Memo (Optional)</label>
+                            <input type="text" id="memo" class="form-control" placeholder="Private memo">
+                        </div>
+                        <button class="btn" id="sendTransactionBtn">Send Privately</button>
+                    </div>
+                    
+                    <div class="tab-content" id="receive-tab">
+                        <div class="form-group">
+                            <label>Your Receiving Address</label>
+                            <input type="text" class="form-control" id="receivingAddress" value="Connect wallet to generate address" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>QR Code</label>
+                            <div class="qr-container">
+                                <div id="qrCode"></div>
+                                <button class="btn" id="saveQrBtn">Save QR Code</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="proof-status" id="proofStatus">
+                    <span class="status-icon">⏳</span>
+                    <span id="proofStatusText">Generating zero-knowledge proof...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span class="card-icon">📋</span> Transaction History</h2>
+            <div class="real-time-indicator">
+                <div class="pulse-dot"></div>
+                <span>Live updates</span>
+            </div>
+            <div class="transaction-history" id="transactionHistory">
+                <div class="transaction-item">
+                    <div>
+                        <div>No transactions yet</div>
+                        <div class="transaction-hash">Connect your wallet to see transaction history</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Powered by Midnight Network • Zero-Knowledge Privacy Technology</p>
+        </div>
+    </div>
+
+    <script>
+        // Midnight Network SDK Mock with real-time features
+        class MidnightSDK {
+            constructor() {
+                this.connected = false;
+                this.address = null;
+                this.balance = 0;
+                this.transactions = [];
+                this.networkStatus = 'disconnected';
+                this.realTimeInterval = null;
+                this.listeners = {
+                    'balanceUpdate': [],
+                    'transactionUpdate': [],
+                    'networkStatusChange': []
+                };
+            }
+
+            on(event, callback) {
+                if (!this.listeners[event]) this.listeners[event] = [];
+                this.listeners[event].push(callback);
+            }
+
+            emit(event, data) {
+                if (this.listeners[event]) {
+                    this.listeners[event].forEach(callback => callback(data));
+                }
+            }
+
+            async connectWallet() {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                this.connected = true;
+                this.address = 'mN' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+                this.balance = Math.floor(Math.random() * 500) + 100; // Random balance between 100-600
+                this.networkStatus = 'connected';
+                
+                // Start real-time updates
+                this.startRealTimeUpdates();
+                
+                // Emit events
+                this.emit('networkStatusChange', this.networkStatus);
+                
+                return {
+                    address: this.address,
+                    success: true
+                };
+            }
+
+            async getBalance() {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                return {
+                    balance: this.balance,
+                    proof: 'zk-SNARK-' + Math.random().toString(16).substring(2, 10)
+                };
+            }
+
+            async sendTransaction(recipient, amount, memo = '') {
+                // Simulate API call and proof generation delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                if (amount > this.balance) {
+                    return {
+                        success: false,
+                        error: 'Insufficient balance'
+                    };
+                }
+                
+                const oldBalance = this.balance;
+                this.balance -= amount;
+                
+                const transaction = {
+                    id: 'tx_' + Math.random().toString(36).substring(2, 15),
+                    type: 'sent',
+                    recipient: recipient,
+                    amount: amount,
+                    memo: memo,
+                    timestamp: new Date(),
+                    proof: 'zk-SNARK-' + Math.random().toString(16).substring(2, 10)
+                };
+                
+                this.transactions.unshift(transaction);
+                
+                // Emit events
+                this.emit('balanceUpdate', { oldBalance, newBalance: this.balance });
+                this.emit('transactionUpdate', transaction);
+                
+                return {
+                    success: true,
+                    txHash: transaction.id,
+                    proof: transaction.proof
+                };
+            }
+
+            startRealTimeUpdates() {
+                if (this.realTimeInterval) clearInterval(this.realTimeInterval);
+                
+                // Simulate receiving transactions in real-time
+                this.realTimeInterval = setInterval(() => {
+                    if (this.connected && Math.random() > 0.7) { // 30% chance each interval
+                        const amount = Math.floor(Math.random() * 50) + 1;
+                        const oldBalance = this.balance;
+                        this.balance += amount;
+                        
+                        const transaction = {
+                            id: 'tx_' + Math.random().toString(36).substring(2, 15),
+                            type: 'received',
+                            sender: 'mN' + Math.random().toString(36).substring(2, 15),
+                            amount: amount,
+                            timestamp: new Date(),
+                            proof: 'zk-SNARK-' + Math.random().toString(16).substring(2, 10)
+                        };
+                        
+                        this.transactions.unshift(transaction);
+                        
+                        // Emit events
+                        this.emit('balanceUpdate', { oldBalance, newBalance: this.balance });
+                        this.emit('transactionUpdate', transaction);
+                    }
+                }, 5000); // Check every 5 seconds
+            }
+
+            disconnect() {
+                this.connected = false;
+                this.networkStatus = 'disconnected';
+                if (this.realTimeInterval) {
+                    clearInterval(this.realTimeInterval);
+                    this.realTimeInterval = null;
+                }
+                this.emit('networkStatusChange', this.networkStatus);
+            }
+        }
+
+        // Initialize the SDK
+        const midnight = new MidnightSDK();
+
+        // DOM Elements
+        const connectBtn = document.getElementById('connectBtn');
+        const walletAddress = document.getElementById('walletAddress');
+        const balanceInput = document.getElementById('balanceInput');
+        const balanceChange = document.getElementById('balanceChange');
+        const refreshBalanceBtn = document.getElementById('refreshBalanceBtn');
+        const recipientInput = document.getElementById('recipient');
+        const amountInput = document.getElementById('amount');
+        const memoInput = document.getElementById('memo');
+        const sendTransactionBtn = document.getElementById('sendTransactionBtn');
+        const proofStatus = document.getElementById('proofStatus');
+        const proofStatusText = document.getElementById('proofStatusText');
+        const transactionHistory = document.getElementById('transactionHistory');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const receivingAddress = document.getElementById('receivingAddress');
+        const qrCode = document.getElementById('qrCode');
+        const saveQrBtn = document.getElementById('saveQrBtn');
+        const statusDot = document.getElementById('statusDot');
+        const networkStatus = document.getElementById('networkStatus');
+
+        // Event Listeners
+        connectBtn.addEventListener('click', connectWallet);
+        refreshBalanceBtn.addEventListener('click', refreshBalance);
+        sendTransactionBtn.addEventListener('click', sendTransaction);
+        saveQrBtn.addEventListener('click', saveQrCode);
+        
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === `${tabId}-tab`) {
+                        content.classList.add('active');
+                    }
+                });
+                
+                // Generate QR code if we're on the receive tab
+                if (tabId === 'receive' && midnight.connected) {
+                    generateQrCode();
+                }
+            });
+        });
+
+        // SDK Event Listeners
+        midnight.on('balanceUpdate', (data) => {
+            updateBalanceDisplay(data.newBalance);
+            
+            // Show balance change indicator
+            const change = data.newBalance - data.oldBalance;
+            if (change !== 0) {
+                balanceChange.textContent = (change > 0 ? '+' : '') + change + ' MN';
+                balanceChange.className = `balance-change ${change > 0 ? 'positive' : 'negative'}`;
+                
+                // Reset the indicator after 3 seconds
+                setTimeout(() => {
+                    balanceChange.className = 'balance-change';
+                }, 3000);
+            }
+        });
+        
+        midnight.on('transactionUpdate', (transaction) => {
+            addTransactionToHistory(transaction, true);
+        });
+        
+        midnight.on('networkStatusChange', (status) => {
+            updateNetworkStatus(status);
+        });
+
+        // Functions
+        async function connectWallet() {
+            try {
+                connectBtn.disabled = true;
+                connectBtn.innerHTML = '<span class="loading"></span>Connecting...';
+                
+                const result = await midnight.connectWallet();
+                
+                if (result.success) {
+                    walletAddress.textContent = result.address.substring(0, 10) + '...' + result.address.substring(result.address.length - 5);
+                    connectBtn.textContent = 'Disconnect';
+                    connectBtn.style.background = 'var(--error-color)';
+                    connectBtn.onclick = disconnectWallet;
+                    
+                    // Update receiving address
+                    receivingAddress.value = result.address;
+                    
+                    // Generate QR code
+                    generateQrCode();
+                    
+                    // Refresh balance after connecting
+                    await refreshBalance();
+                    
+                    // Load transaction history
+                    loadTransactionHistory();
+                }
+            } catch (error) {
+                console.error('Failed to connect wallet:', error);
+                alert('Failed to connect wallet. Please try again.');
+                connectBtn.disabled = false;
+                connectBtn.textContent = 'Connect Wallet';
+            }
+        }
+
+        function disconnectWallet() {
+            midnight.disconnect();
+            walletAddress.textContent = 'Not Connected';
+            connectBtn.textContent = 'Connect Wallet';
+            connectBtn.style.background = 'linear-gradient(to right, var(--primary-color), var(--secondary-color))';
+            connectBtn.onclick = connectWallet;
+            connectBtn.disabled = false;
+            
+            // Reset UI
+            balanceInput.value = '0 MN';
+            receivingAddress.value = 'Connect wallet to generate address';
+            qrCode.innerHTML = '';
+            transactionHistory.innerHTML = '<div class="transaction-item"><div><div>No transactions yet</div><div class="transaction-hash">Connect your wallet to see transaction history</div></div></div>';
+        }
+
+        function updateNetworkStatus(status) {
+            if (status === 'connected') {
+                statusDot.className = 'status-dot connected';
+                networkStatus.textContent = 'Connected to Midnight Network';
+            } else {
+                statusDot.className = 'status-dot disconnected';
+                networkStatus.textContent = 'Disconnected from Midnight Network';
+            }
+        }
+
+        async function refreshBalance() {
+            try {
+                refreshBalanceBtn.disabled = true;
+                refreshBalanceBtn.innerHTML = '<span class="loading"></span>Refreshing...';
+                
+                const result = await midnight.getBalance();
+                updateBalanceDisplay(result.balance);
+                
+                refreshBalanceBtn.disabled = false;
+                refreshBalanceBtn.textContent = 'Refresh Balance';
+            } catch (error) {
+                console.error('Failed to refresh balance:', error);
+                refreshBalanceBtn.disabled = false;
+                refreshBalanceBtn.textContent = 'Refresh Balance';
+            }
+        }
+
+        function updateBalanceDisplay(newBalance) {
+            balanceInput.value = `${newBalance} MN`;
+        }
+
+        async function sendTransaction() {
+            const recipient = recipientInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const memo = memoInput.value.trim();
+            
+            if (!recipient) {
+                alert('Please enter a recipient address');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (!midnight.connected) {
+                alert('Please connect your wallet first');
+                return;
+            }
+            
+            try {
+                sendTransactionBtn.disabled = true;
+                sendTransactionBtn.innerHTML = '<span class="loading"></span>Generating Proof...';
+                
+                // Show proof status
+                proofStatus.classList.add('active', 'status-processing');
+                proofStatusText.textContent = 'Generating zero-knowledge proof...';
+                
+                const result = await midnight.sendTransaction(recipient, amount, memo);
+                
+                if (result.success) {
+                    // Update proof status
+                    proofStatus.classList.remove('status-processing');
+                    proofStatus.classList.add('status-success');
+                    proofStatusText.textContent = `Transaction successful! Proof: ${result.proof}`;
+                    
+                    // Clear form
+                    recipientInput.value = '';
+                    amountInput.value = '';
+                    memoInput.value = '';
+                } else {
+                    proofStatus.classList.remove('status-processing');
+                    proofStatus.classList.add('status-error');
+                    proofStatusText.textContent = `Transaction failed: ${result.error}`;
+                }
+            } catch (error) {
+                console.error('Transaction failed:', error);
+                proofStatus.classList.remove('status-processing');
+                proofStatus.classList.add('status-error');
+                proofStatusText.textContent = 'Transaction failed. Please try again.';
+            } finally {
+                sendTransactionBtn.disabled = false;
+                sendTransactionBtn.textContent = 'Send Privately';
+                
+                // Hide proof status after 5 seconds
+                setTimeout(() => {
+                    proofStatus.classList.remove('active', 'status-success', 'status-error');
+                }, 5000);
+            }
+        }
+
+        function generateQrCode() {
+            if (!midnight.connected) {
+                qrCode.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: black;">Connect Wallet</div>';
+                return;
+            }
+            
+            // Clear previous QR code
+            qrCode.innerHTML = '';
+            
+            // Generate new QR code
+            QRCode.toCanvas(qrCode, midnight.address, {
+                width: 180,
+                height: 180,
+                margin: 1,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            }, function(error) {
+                if (error) {
+                    console.error('QR Code generation failed:', error);
+                    qrCode.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: black;">QR Error</div>';
+                }
+            });
+        }
+
+        function saveQrCode() {
+            if (!midnight.connected) {
+                alert('Please connect your wallet first');
+                return;
+            }
+            
+            const canvas = qrCode.querySelector('canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = 'midnight-wallet-address.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+        }
+
+        function loadTransactionHistory() {
+            if (!midnight.connected || midnight.transactions.length === 0) {
+                transactionHistory.innerHTML = '<div class="transaction-item"><div><div>No transactions yet</div><div class="transaction-hash">Your transactions will appear here</div></div></div>';
+                return;
+            }
+            
+            transactionHistory.innerHTML = '';
+            midnight.transactions.forEach(transaction => {
+                addTransactionToHistory(transaction, false);
+            });
+        }
+
+        function addTransactionToHistory(transaction, isNew = false) {
+            // Remove placeholder if it exists
+            if (transactionHistory.querySelector('.transaction-item')?.querySelector('.transaction-hash')?.textContent === 'Connect your wallet to see transaction history' ||
+                transactionHistory.querySelector('.transaction-item')?.querySelector('.transaction-hash')?.textContent === 'Your transactions will appear here') {
+                transactionHistory.innerHTML = '';
+            }
+            
+            const transactionItem = document.createElement('div');
+            transactionItem.className = `transaction-item ${isNew ? 'new' : ''}`;
+            
+            let content = '';
+            if (transaction.type === 'sent') {
+                content = `
+                    <div>
+                        <div>Sent to: ${transaction.recipient.substring(0, 10)}...</div>
+                        <div class="transaction-hash">Proof: ${transaction.proof}</div>
+                        ${transaction.memo ? `<div style="font-size: 0.9rem; margin-top: 5px; color: #aaa;">Memo: ${transaction.memo}</div>` : ''}
+                    </div>
+                    <div class="transaction-amount transaction-negative">-${transaction.amount} MN</div>
+                `;
+            } else {
+                content = `
+                    <div>
+                        <div>Received from: ${transaction.sender.substring(0, 10)}...</div>
+                        <div class="transaction-hash">Proof: ${transaction.proof}</div>
+                    </div>
+                    <div class="transaction-amount transaction-positive">+${transaction.amount} MN</div>
+                `;
+            }
+            
+            transactionItem.innerHTML = content;
+            transactionHistory.prepend(transactionItem);
+            
+            // Remove the 'new' class after animation completes
+            if (isNew) {
+                setTimeout(() => {
+                    transactionItem.classList.remove('new');
+                }, 2000);
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Midnight Network Application Loaded');
+        });
+    </script>
+</body>
+</html>
